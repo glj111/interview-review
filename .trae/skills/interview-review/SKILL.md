@@ -1,6 +1,6 @@
 ---
 name: "interview-review"
-description: "Developer interview review assistant. Reads interview transcripts, extracts questions, critiques answers, provides optimized responses, and lists related knowledge points. Invoke when user pastes interview transcript or provides a file path for interview review."
+description: "Developer interview review assistant. Reads interview transcripts (supports .txt, .md, .pdf files), extracts questions, critiques answers, provides optimized responses, and lists related knowledge points. Invoke when user pastes interview transcript or provides a file path for interview review."
 ---
 
 # Interview Review — 开发岗面试复盘助手
@@ -11,8 +11,13 @@ description: "Developer interview review assistant. Reads interview transcripts,
 
 当用户执行以下操作时激活本 Skill：
 - 粘贴面试录音文字版并要求复盘分析
-- 提供面试文字记录的文件路径并要求复盘
+- 提供面试文字记录的文件路径（支持 `.txt`、`.md`、`.pdf`）并要求复盘（**推荐方式** ✅）
+- 提供面试 PDF 文件并要求复盘分析
 - 提到"面试复盘"、"面试回顾"、"interview review"等关键词
+
+> 💡 **推荐使用文件方式提供面试记录**：如果面试记录较长（超过 200 行文本或 10 个以上问题），强烈建议将内容保存为 `.txt` / `.md` / `.pdf` 文件后通过文件路径提供，而非直接粘贴。文件方式可以避免对话上下文溢出导致内容丢失，确保分析的完整性。
+>
+> 典型文件路径示例：`./my-interview-notes.txt`、`D:/notes/interview.md`、`./interview-transcript.pdf`
 
 ## 工作流程
 
@@ -20,14 +25,31 @@ description: "Developer interview review assistant. Reads interview transcripts,
 
 根据用户的输入方式获取面试内容：
 
-**方式 A：直接粘贴文本**
-用户在对话中直接粘贴面试文字记录，直接进入第二步。
+**方式 A：读取文本文件（推荐 ✅）**
+用户提供文件路径（如 `./interview-notes.txt`、`D:/notes/interview.md`），使用 Read 工具读取文件内容后进入第二步。
 
-**方式 B：读取文件**
-用户提供文件路径（如 `./interview-notes.txt`），使用 Read 工具读取文件内容后进入第二步。
+**方式 B：读取 PDF 文件（推荐 ✅）**
+用户提供 PDF 文件路径（如 `./interview-transcript.pdf`、`D:/notes/interview.pdf`）。使用 pdf-extraction 技能提取 PDF 中的文字内容后进入第二步。
+
+> PDF 是面试录音转文字的常见格式。当用户提供 `.pdf` 结尾的文件路径时，自动调用 pdf-extraction 技能：
+> 1. 调用 Skill 工具激活 `pdf-extraction` 技能
+> 2. 根据 pdf-extraction 技能的指引，使用 pdfplumber 提取 PDF 全部页面的文字内容
+> 3. 将提取的文本视为面试记录，进入第二步
+>
+> 如果 PDF 中包含表格形式的问答记录，同时提取表格内容以确保信息完整。
+
+> ⚠️ **长文本强烈建议使用文件方式**：当面试记录超过 200 行或预估问题数超过 10 个时，直接粘贴可能导致上下文截断或内容丢失。建议用户将内容保存为 `.txt`、`.md` 或 `.pdf` 文件后提供路径。
+>
+> 如果用户直接粘贴了一段明显较长的面试记录（200+ 行），在进入第二步之前主动提醒：
+> > ⚠️ 检测到面试记录较长（约 N 行/M 个问题）。为确保分析完整，建议将内容保存为文件后通过文件路径重新提供。是否继续基于当前粘贴的内容分析？
+
+**方式 C：直接粘贴文本**
+用户在对话中直接粘贴面试文字记录，直接进入第二步。适用于较短的面试记录（200 行以内）。
 
 如果用户未提供任何面试内容，提示用户：
-> 请提供面试录音的文字版内容。你可以直接粘贴文本，或者提供文件路径。
+> 请提供面试录音的文字版内容。你可以：
+> - **（推荐）** 将内容保存为 `.txt`、`.md` 或 `.pdf` 文件，然后提供文件路径，如 `./my-interview-notes.txt`、`./interview-transcript.pdf`
+> - 直接在对话中粘贴文本（适合 200 行以内的短记录）
 
 ### 第二步：问题提取与罗列
 
@@ -137,7 +159,20 @@ description: "Developer interview review assistant. Reads interview transcripts,
 
 1. **语言自适应**：使用与用户相同的语言进行输出。如果用户使用中文，全部用中文输出；如果用户使用英文，全部用英文输出。技术术语保持原文（如 JavaScript、React、TCP/IP 等）。
 
-2. **渐进式输出**：如果面试内容较长（超过 10 个问题），先输出问题清单，然后每 3-5 个问题为一批进行复盘分析，避免单次输出过长。
+2. **渐进式输出与分批策略**：根据问题数量采用不同的分批策略，避免单次输出过长：
+
+   | 问题数量 | 分批策略 | 说明 |
+   |----------|----------|------|
+   | 1-10 个 | 一次性输出所有问题的复盘 | 内容量可控，无需分批 |
+   | 11-30 个 | 每批 5 个问题 | 先输出问题清单，然后每 5 题为一批进行复盘分析 |
+   | 31-50 个 | 每批 5 个问题，按主题分组 | 先输出问题清单并按主题分组，然后逐组逐批复盘 |
+   | 50+ 个 | 每批 5 个问题，分阶段输出 | 见下方超长面试记录处理流程 |
+
+   **超长面试记录（50+ 问题）处理流程：**
+   1. **阶段一 — 问题清单总览**：先输出完整的问题清单表格，让用户了解全貌
+   2. **阶段二 — 分组复盘**：按问题分类（概念理解、代码实现、系统设计等）将问题分组，每次处理一个分组内的 5 个问题。完成一组后输出该组的小结，然后询问用户是否继续下一组
+   3. **阶段三 — 全局总结**：所有问题复盘完成后，生成最终的面试复盘总结报告
+   4. **断点续传**：如果对话因过长中断，用户可以指定"继续第 N 题"，从上次中断处继续复盘，无需重新开始
 
 3. **追问支持**：在输出复盘结果后，主动询问用户：
    > 复盘分析已完成。你可以：
