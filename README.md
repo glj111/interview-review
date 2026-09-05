@@ -1,203 +1,310 @@
 # Interview Review — 开发岗面试复盘助手
 
-> 一款面向 **Trae IDE** 的 AI Skill，帮助开发者对技术面试进行系统化复盘分析，精准定位薄弱环节，快速提升面试能力。
+一款跨 IDE 的 AI Skill，用来整理开发岗位的面试问题，逐题分析候选人的实际回答，并给出更好的回答、可能追问和相关知识。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Trae IDE](https://img.shields.io/badge/Trae_IDE-Skill-orange.svg)](https://www.trae.ai)
+[![Claude Code](https://img.shields.io/badge/Claude_Code-Skill-orange.svg)](https://claude.ai/code)
+[![Trae IDE](https://img.shields.io/badge/Trae_IDE-Skill-blueviolet.svg)](https://www.trae.ai)
+[![Cursor](https://img.shields.io/badge/Cursor-Rule-black.svg)](https://www.cursor.com)
+[![Codex](https://img.shields.io/badge/OpenAI_Codex-Skill-10A37F.svg)](https://openai.com/codex/)
 
----
+## 核心流程
 
-## ✨ 功能特色
-
-| 特性 | 说明 |
-|------|------|
-| 📋 **智能问题提取** | 自动从面试录音文字版中识别、提取并分类所有面试问题 |
-| 📝 **多维度点评** | 从准确性、完整度、深度、表达力、实战性 5 个维度进行 ⭐ 评级 |
-| 💡 **优化回答生成** | 为每个问题提供结构化、有深度的理想回答范例 |
-| 🔗 **关联知识点** | 自动梳理每个问题相关的技术知识点、常见追问和学习资源 |
-| 📊 **全局复盘总结** | 生成面试表现评分、优劣势分析、改进建议和行动计划 |
-| 🌐 **语言自适应** | 自动匹配用户语言，中文提问用中文回答，英文提问用英文回答 |
-| 🔄 **追问与模拟** | 支持对特定问题深入追问、模拟面试官追问、生成针对性练习题 |
-
-## 📐 工作流程
-
-```
-粘贴面试记录 / 提供文件路径
-        │
-        ▼
-┌──────────────────┐
-│  第一步：获取内容  │  支持直接粘贴文本或提供文件路径
-└────────┬─────────┘
-         ▼
-┌──────────────────┐
-│ 第二步：问题提取  │  识别所有面试问题并分类标记
-└────────┬─────────┘
-         ▼
-┌──────────────────┐
-│ 第三步：逐题复盘  │  回答点评 → 优化回答 → 关联知识点
-└────────┬─────────┘
-         ▼
-┌──────────────────┐
-│ 第四步：总结报告  │  评分 + 优劣势 + 改进建议 + 行动计划
-└──────────────────┘
+```text
+读取面试记录
+  -> 整理完整问题列表
+  -> 逐个还原问题和候选人回答
+  -> 判断回答是否正确、具体缺什么
+  -> 给出适合口述的推荐回答
+  -> 补充可能追问及回答要点
+  -> 列出需要掌握的相关知识
 ```
 
-## 🚀 安装方式
+输出以实用为主，不生成星级、数字评分、置信度表、知识图谱或形式化行动计划。
 
-### 方式一：Git Clone（推荐）
+支持直接粘贴文本，或读取 `.txt`、`.md`、`.pdf` 面试记录。PDF 内容由宿主环境提取；扫描版 PDF 需要 OCR。本 Skill 不包含独立的 PDF/OCR 引擎，也不会自动创建网页、数据库或报告文件。
+
+## 5 分钟快速开始
+
+### 1. 获取 Skill 仓库
 
 ```bash
-git clone https://github.com/<your-username>/interview-review-skill.git
-cd interview-review-skill
+git clone https://github.com/glj111/interview-review.git
+cd interview-review
 ```
 
-然后在 Trae IDE 中，将项目中的 `.trae/skills/interview-review/SKILL.md` 所在目录作为 Skill 目录加载即可。
+安装脚本在这个 Skill 仓库中运行，`Destination` / `-d` 指向你真正要使用面试复盘功能的目标项目。省略目标目录时，默认安装到当前目录。
 
-### 方式二：手动安装
+### 2. 安装到目标项目
 
-1. 在你的项目根目录下创建如下结构：
+例如，把 Codex、Cursor 和 GitHub Copilot 规则安装到 `D:\projects\my-interview`：
 
-```
-your-project/
-└── .trae/
-    └── skills/
-        └── interview-review/
-            └── SKILL.md
-```
-
-2. 将本仓库中的 `SKILL.md` 文件复制到上述路径
-3. 重启 Trae IDE 或刷新 Skill 列表
-
-### 方式三：直接复制
-
-直接将 `SKILL.md` 的完整内容复制到 Trae IDE 的 Skill 管理界面中创建新 Skill。
-
-## 📖 使用方法
-
-### 基本用法
-
-#### 方法 A：直接粘贴面试文本
-
-在 Trae IDE 的 AI 对话框中，直接粘贴你的面试录音文字版，AI 会自动识别并开始复盘分析：
-
-```
-[粘贴你的面试录音文字版]
-
-请帮我进行面试复盘分析
+```powershell
+pwsh -File .\install.ps1 `
+  -Ide codex,cursor,github `
+  -Destination D:\projects\my-interview `
+  -Force
 ```
 
-#### 方法 B：提供文件路径
+macOS / Linux：
 
-```
-请读取 ./my-interview-notes.txt 并进行面试复盘
-```
-
-### 触发关键词
-
-以下关键词会自动激活本 Skill：
-
-- `面试复盘`
-- `面试回顾`
-- `interview review`
-- `面试分析`
-- `复盘分析`
-
-### 进阶用法
-
-复盘完成后，你还可以：
-
-```
-# 对某个问题深入追问
-第 3 题再详细讲讲
-
-# 模拟面试官追问
-请针对第 5 题模拟面试官追问
-
-# 获取针对性练习题
-给我一份针对薄弱环节的练习题
+```bash
+bash install.sh \
+  -i codex,cursor,github \
+  -d /path/to/my-interview \
+  -f
 ```
 
-## 📸 输出示例
+只使用一个 IDE 时，把 `-Ide` / `-i` 后面的值改成对应名称，例如 `codex`、`trae` 或 `cline`。使用 `all` 会生成全部宿主文件。
 
-### 问题清单
+### 3. 打开目标项目
 
-复盘会首先输出结构化的问题清单：
+安装后应在 IDE 中打开 `Destination` 指定的目标项目，而不是只打开 Skill 仓库。已经打开目标项目时，刷新项目规则、重新加载窗口或新建聊天，让宿主重新扫描刚生成的 Skill/Rule。
 
-| 序号 | 问题分类 | 问题内容 |
-|------|----------|----------|
-| 1 | [概念理解] | 请解释 JavaScript 中的事件循环机制 |
-| 2 | [代码实现] | 手写一个 Promise.all 的实现 |
-| 3 | [系统设计] | 设计一个短链服务 |
-| ... | ... | ... |
+### 4. 发起复盘
 
-### 逐题复盘
+Codex 可以显式调用：
 
-每个问题会得到五维度评级和优化回答：
-
-| 维度 | 评级 | 说明 |
-|------|------|------|
-| 准确性 | ⭐⭐⭐⭐ | 概念方向正确，无明显错误 |
-| 完整度 | ⭐⭐ | 缺少关键环节 |
-| 深度 | ⭐⭐ | 仅停留在表层 |
-| 表达力 | ⭐⭐⭐ | 表达基本清晰 |
-| 实战性 | ⭐ | 未结合实际场景 |
-
-### 总结报告
-
-```
-📊 面试复盘总结
-
-面试表现评分：7/10
-优势领域：JavaScript 基础、CSS 布局
-薄弱环节：系统设计、性能优化
-...
-
-🔴 [紧急] 补充系统设计知识体系
-🔴 [紧急] 深入学习浏览器渲染原理
-🟡 [重要] 练习手写常见算法题
-🟡 [重要] 积累项目中的性能优化经验
-🟢 [建议] 关注前端工程化最新实践
+```text
+$interview-review 请读取 ./interview-notes.md 并进行面试复盘
 ```
 
-> 📌 **提示**：将上面的输出截图保存为 `.png` 或 `.jpg` 格式，放在仓库的 `assets/` 目录下，即可在 README 中引用展示效果。
+所有宿主都可以使用自然语言请求：
 
-## 🤝 适用人群
-
-- 准备**前端 / 后端 / 全栈 / 移动端**面试的开发者
-- 面试后希望进行**系统化复盘**的求职者
-- 想要提升**面试表达能力**和**技术深度**的初中级开发者
-- 需要准备**模拟面试**的团队 leader 和面试官
-
-## 📂 仓库结构
-
-```
-interview-review-skill/
-├── README.md                 ← 使用说明、安装方式、示例
-├── LICENSE                   ← MIT 开源协议
-└── .trae/
-    └── skills/
-        └── interview-review/
-            └── SKILL.md      ← Skill 本体
+```text
+请使用 interview-review 读取 ./interview-notes.md 并进行面试复盘
 ```
 
-## 📄 License
+也可以直接粘贴面试记录。正常输出应当以独立的 `## 问题列表` 开头，然后按照 `Q1`、`Q2`、`Q3` 的顺序逐题分析。
 
-本项目基于 [MIT License](LICENSE) 开源。
+## 输出效果
 
-## 🙋 FAQ
+```markdown
+## 问题列表
 
-**Q: 这个 Skill 支持哪些编程语言/技术栈的面试？**
+1. Q1 [概念理解] JavaScript Event Loop 的执行机制
+2. Q2 [概念理解] Promise 和 setTimeout 谁先执行？
+3. Q3 [项目经验] 项目中如何做首屏性能优化？
 
-A: Skill 的分析能力不局限于特定技术栈。无论是前端（React、Vue、Angular）、后端（Java、Go、Python、Node.js）、移动端（iOS、Android）还是通用的系统设计和算法面试，都可以进行有效复盘。
+### Q1 JavaScript Event Loop
 
-**Q: 面试记录格式有限制吗？**
+**原问题**
+> 请介绍 JavaScript Event Loop，Promise 和 setTimeout 谁先执行？
 
-A: 支持任意文本格式。可以是完整的对话记录、要点笔记、甚至碎片化的回忆。Skill 会尽可能从中提取问题并进行分析。格式越完整，分析效果越好。
+**你的回答**
+JavaScript 是单线程的。Promise 是微任务，所以会比 setTimeout 先执行。
 
-**Q: 可以只复盘部分问题吗？**
+**判断**
+基本可以。执行顺序正确，但事件循环过程解释得不完整。
 
-A: 可以。在粘贴面试内容时，你可以指定只分析某个部分，例如："请只复盘系统设计部分的问题"。
+**存在的问题**
+- 没有说明当前 task 结束后会先清空 microtask queue。
+- 没有说明浏览器渲染机会和不同宿主环境的差异。
 
-**Q: 语言方面有限制吗？**
+**推荐回答**
+> JavaScript 首先执行当前调用栈中的同步代码。Promise 回调进入
+> microtask queue，setTimeout 回调会进入后续 task。当前 task 完成后，
+> 运行时先处理 microtasks，再进入后续 task，所以 Promise 回调通常先执行。
 
-A: Skill 会自动适配你的输入语言。中文输入则中文输出，英文输入则英文输出。技术术语保持原文。
+**可能的继续追问**
+1. microtask 中不断创建新的 microtask 会怎样？
+   - 回答要点：microtask queue 可能长时间无法清空，延迟渲染和其他任务。
+
+**相关知识**
+- Microtask checkpoint：一次 task 完成后集中处理微任务的阶段。
+- Node.js Event Loop：与浏览器的任务调度模型存在差异。
+```
+
+问题列表会作为报告顶部的独立完整索引。所有实际主问题和追问都按出现顺序使用 `Q1`、`Q2`、`Q3` 连续编号，不使用嵌套编号；预测性的“可能追问”只放在对应题目的分析中，不进入顶部列表。
+
+## 输出长度
+
+- 1-5 个问题：一次完成顶部问题列表和全部分析。
+- 6 个以上问题：先给顶部完整问题列表，再按连续编号每批分析 5 个。
+- 每批只保留简短进度，例如：`已完成 Q1-Q5，下一批从 Q6 开始。`
+- 如果多道题反复出现相同缺陷，最后最多补充 3 条共性问题。
+
+## 安装
+
+Canonical 源文件为 `skills/interview-review/SKILL.md`。安装器负责转换不同宿主需要的 frontmatter。
+
+### Windows
+
+```powershell
+# 默认安装到 Claude Code 和 Trae
+pwsh -File .\install.ps1
+
+# 安装到所有宿主
+pwsh -File .\install.ps1 -Ide all -Force
+
+# 指定多个宿主
+pwsh -File .\install.ps1 -Ide claude,cursor,codex -Force
+```
+
+使用 Windows PowerShell 5.1 或遇到执行策略限制时：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Ide all -Force
+```
+
+### macOS / Linux
+
+```bash
+bash install.sh
+bash install.sh -i all -f
+bash install.sh -i claude,cursor,codex -f
+```
+
+两个安装器都支持把内容写入其他项目：
+
+```powershell
+pwsh -File .\install.ps1 -Ide codex,github -Destination D:\path\to\project -Force
+```
+
+```bash
+bash install.sh -i codex,github -d /path/to/project -f
+```
+
+### 不同 IDE 的安装和触发
+
+| 宿主 | `-Ide` / `-i` | 生成位置 | 安装后的使用方式 |
+|---|---|---|---|
+| OpenAI Codex | `codex` | `.agents/skills/interview-review/SKILL.md` | 新开会话后使用 `$interview-review ...`，也可直接提出面试复盘请求 |
+| Claude Code | `claude` | `.claude/skills/interview-review/SKILL.md` | 新开聊天，明确要求使用 `interview-review` 复盘记录 |
+| Trae | `trae` | `.trae/skills/interview-review/SKILL.md` | 刷新 Skills 或新开聊天后提出面试复盘请求 |
+| Cursor | `cursor` | `.cursor/rules/interview-review.mdc` | 在目标项目的 Agent 对话中提出面试复盘请求；未自动加载时手动附加该项目 Rule |
+| Windsurf / Codeium | `windsurf` | `.windsurf/rules/interview-review.md` | 重新加载项目规则后，在聊天中提出面试复盘请求 |
+| Cline | `cline` | `.clinerules/interview-review.md` | 在 Cline 对话中明确要求读取面试记录并复盘 |
+| Continue | `continue` | `.continue/rules/interview-review.md` | 重新加载项目规则后，在 Continue Chat 中提出面试复盘请求 |
+| GitHub Copilot | `github` | `.github/copilot-instructions.md` | 在目标仓库的 Copilot Chat 中提出面试复盘请求 |
+| VSCode 通用副本 | `vscode` | `.vscode/interview-review.md` | 由具体 AI 扩展手动引用；它不是所有 VSCode AI 扩展都会自动加载的统一入口 |
+
+不同版本的 IDE 可能使用不同的刷新或手动附加入口。安装器只负责生成规则文件；如果规则没有自动加载，应先检查目标文件是否存在，再查看当前 IDE 的项目规则设置。GitHub Copilot 用户优先安装 `github`，不要把通用的 `vscode` 副本当成 Copilot 自动入口。
+
+### 验证是否生效
+
+先在目标项目中确认对应文件存在。例如 Codex：
+
+```powershell
+Test-Path D:\projects\my-interview\.agents\skills\interview-review\SKILL.md
+```
+
+然后新开聊天，发送一段最小记录：
+
+```text
+$interview-review
+
+面试官：Promise 和 setTimeout 谁先执行？
+候选人：Promise 先执行，因为它是微任务。
+
+请进行面试复盘。
+```
+
+非 Codex 宿主可以去掉第一行的 `$interview-review`，改成“请使用 interview-review”。生效后的第一部分应类似：
+
+```markdown
+## 问题列表
+
+1. Q1 [概念理解] Promise 和 setTimeout 谁先执行？
+```
+
+如果没有出现问题列表，或者回答完全没有遵循逐题结构，通常说明规则没有加载。
+
+## 使用
+
+```text
+[粘贴面试官与候选人的对话]
+
+请帮我做面试复盘。
+```
+
+```text
+请读取 ./interview-notes.md 并复盘。
+请读取 ./interview-transcript.pdf，只分析系统设计问题。
+```
+
+继续处理或调整答案：
+
+```text
+继续 Q6-Q10。
+把 Q2 的推荐回答压缩成 90 秒口述版。
+围绕 Q3 再模拟三轮追问。
+只补充 Q4 的相关知识。
+```
+
+## 更新与卸载
+
+更新 Skill 时，在 Skill 仓库中拉取新版本，然后使用原来的目标项目和 IDE 参数重新安装：
+
+```powershell
+git pull
+pwsh -File .\install.ps1 -Ide codex,cursor,github -Destination D:\projects\my-interview -Force
+```
+
+```bash
+git pull
+bash install.sh -i codex,cursor,github -d /path/to/my-interview -f
+```
+
+`-Force` / `-f` 会覆盖对应的生成文件。如果你手动修改过生成副本，应先备份或把改动合并回 canonical。
+
+卸载时删除目标项目中对应的单个生成文件即可，具体路径见“不同 IDE 的安装和触发”表格。本仓库不提供自动卸载命令，避免误删用户已经定制过的项目规则。安装了 `all` 时，也应逐个确认后再删除。
+
+## 常见问题
+
+### 安装后没有触发
+
+确认 IDE 打开的是 `Destination` 指向的目标项目，检查对应规则文件是否存在，然后重新加载窗口或新开聊天。Codex 优先使用 `$interview-review` 做显式验证；其他宿主在请求中明确写“使用 interview-review”。
+
+### 安装器提示文件已存在
+
+默认行为是不覆盖已有文件。确认可以覆盖后，Windows 增加 `-Force`，macOS/Linux 增加 `-f`。
+
+### 安装到了错误的目录
+
+省略 `Destination` / `-d` 时会写入执行命令时的当前目录。重新指定正确的目标项目并安装；确认旧目录中的文件没有用户修改后，再手动删除旧副本。
+
+### PDF 无法读取或内容为空
+
+PDF 解析依赖当前 IDE 或代理环境。文本型 PDF 需要可用的文本提取能力；扫描版 PDF 还需要 OCR。环境不支持时，先把 PDF 转成 `.txt` 或 `.md` 再复盘。
+
+### VSCode 和 GitHub Copilot 应该选哪个
+
+使用 GitHub Copilot Chat 时选择 `github`，生成 `.github/copilot-instructions.md`。`vscode` 只生成通用 Markdown 副本，需要由具体扩展手动引用，不能保证自动加载。
+
+### Cline 应该选哪个
+
+Cline 使用 `-Ide cline`，生成 `.clinerules/interview-review.md`。`-Ide claude` 只用于 Claude Code，不再把两者混用。
+
+## 维护与验证
+
+只编辑 canonical，然后重新生成所有宿主副本：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Ide all -Force
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\validate-install.ps1
+```
+
+macOS / Linux：
+
+```bash
+bash install.sh -i all -f
+```
+
+仓库结构：
+
+```text
+interview-review/
+|-- skills/interview-review/SKILL.md          # canonical
+|-- install.ps1                               # Windows 安装器
+|-- install.sh                                # macOS / Linux 安装器
+|-- tests/validate-install.ps1                # 安装回归测试
+|-- .agents/skills/interview-review/SKILL.md  # Codex 副本
+|-- .claude/skills/interview-review/SKILL.md  # Claude 副本
+|-- .trae/skills/interview-review/SKILL.md    # Trae 副本
+`-- ...                                       # 其他宿主副本
+```
+
+## License
+
+[MIT License](LICENSE)
