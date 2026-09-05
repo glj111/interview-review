@@ -15,8 +15,13 @@
 .PARAMETER Source
   可选。canonical SKILL.md 的路径，默认仓库根下的 skills/interview-review/SKILL.md。
 
+.PARAMETER Scope
+  安装作用域。Project 安装到目标项目；User 安装为当前用户的全局 Skill。
+  User 当前只支持 Codex。
+
 .PARAMETER Destination
-  可选。目标根目录，默认当前目录（使用 -Destination . 即可）。
+  可选。目标根目录。Project 默认当前目录，User 默认当前用户目录。
+  该参数也可在测试或便携环境中覆盖 User 的用户根目录。
 
 .PARAMETER Force
   覆盖已存在的文件。
@@ -26,6 +31,9 @@
 
 .EXAMPLE
   pwsh -File install.ps1 -Ide claude,trae,cursor -Force
+
+.EXAMPLE
+  pwsh -File install.ps1 -Ide codex -Scope User -Force
 #>
 
 [CmdletBinding()]
@@ -37,7 +45,11 @@ param(
   [string]$Source = $(if ($PSScriptRoot) { Join-Path $PSScriptRoot 'skills/interview-review/SKILL.md' } else { 'skills/interview-review/SKILL.md' }),
 
   [Parameter(Mandatory = $false)]
-  [string]$Destination = (Get-Location).Path,
+  [ValidateSet('Project', 'User')]
+  [string]$Scope = 'Project',
+
+  [Parameter(Mandatory = $false)]
+  [string]$Destination,
 
   [Parameter(Mandatory = $false)]
   [switch]$Force
@@ -128,6 +140,27 @@ $unknown = @($requested | Where-Object { $_ -ne 'all' -and -not $ideMap.Contains
 if ($unknown.Count -gt 0) {
   throw "未知 IDE：$($unknown -join ', ')（支持的：$($ideMap.Keys -join ', '), all）"
 }
+
+if ($Scope -eq 'User') {
+  $unsupported = @($requested | Where-Object { $_ -ne 'codex' })
+  if ($unsupported.Count -gt 0) {
+    throw "User 作用域当前只支持 codex；不支持：$($unsupported -join ', ')"
+  }
+
+  if ([string]::IsNullOrWhiteSpace($Destination)) {
+    $Destination = [Environment]::GetFolderPath('UserProfile')
+  }
+} elseif ([string]::IsNullOrWhiteSpace($Destination)) {
+  $Destination = (Get-Location).Path
+}
+
+if ([string]::IsNullOrWhiteSpace($Destination)) {
+  throw '无法确定安装目标根目录。'
+}
+
+$Destination = [IO.Path]::GetFullPath($Destination)
+Write-Host "作用域：$Scope"
+Write-Host "目标根目录：$Destination"
 
 if ($requested -contains 'all') {
   $targets = @($ideMap.Keys | Sort-Object)

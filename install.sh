@@ -6,6 +6,7 @@
 #   bash install.sh -i claude,trae,cursor -f
 #   bash install.sh -i all
 #   ./install.sh -i claude -d /path/to/project
+#   bash install.sh -i codex --scope user
 #
 # 支持的 IDE：claude, trae, cursor, windsurf, codex, vscode, cline, continue, github, all
 
@@ -14,11 +15,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_FILE="$SCRIPT_DIR/skills/interview-review/SKILL.md"
 DEST_DIR="$(pwd)"
+DEST_SET=0
 FORCE=0
 IDEES="claude,trae"
+SCOPE="project"
 
 usage() {
-  sed -n '2,12p' "$0"
+  sed -n '2,13p' "$0"
   exit 0
 }
 
@@ -26,7 +29,8 @@ while [ $# -gt 0 ]; do
   case "$1" in
     -i) IDEES="${2:-}"; shift 2 ;;
     -s) SRC_FILE="${2:-}"; shift 2 ;;
-    -d) DEST_DIR="${2:-}"; shift 2 ;;
+    -d) DEST_DIR="${2:-}"; DEST_SET=1; shift 2 ;;
+    --scope) SCOPE="${2:-}"; shift 2 ;;
     -f) FORCE=1; shift ;;
     -h) usage ;;
     --) shift; break ;;
@@ -39,6 +43,43 @@ if [[ ! -f "$SRC_FILE" ]]; then
   echo "找不到 canonical SKILL.md：$SRC_FILE" >&2
   exit 1
 fi
+
+IFS=',' read -ra RAW_LIST <<< "$IDEES"
+LIST=()
+for raw in "${RAW_LIST[@]}"; do
+  name="$(echo "$raw" | tr 'A-Z' 'a-z' | xargs)"
+  if [[ -n "$name" ]]; then
+    LIST+=("$name")
+  fi
+done
+
+if [[ ${#LIST[@]} -eq 0 ]]; then
+  echo "至少指定一个 IDE。" >&2
+  exit 2
+fi
+
+case "$(echo "$SCOPE" | tr 'A-Z' 'a-z')" in
+  project)
+    SCOPE="project"
+    ;;
+  user)
+    SCOPE="user"
+    if [[ ${#LIST[@]} -ne 1 || "${LIST[0]}" != "codex" ]]; then
+      echo "user 作用域当前只支持 codex。" >&2
+      exit 2
+    fi
+    if [[ $DEST_SET -eq 0 ]]; then
+      DEST_DIR="$(cd ~ && pwd)"
+    fi
+    ;;
+  *)
+    echo "未知作用域：$SCOPE（支持 project、user）" >&2
+    exit 2
+    ;;
+esac
+
+echo "作用域：$SCOPE"
+echo "目标根目录：$DEST_DIR"
 
 # 每个 IDE 的：目标路径 | frontmatter 策略（KEEP=保留；STRIP=移除；其他值=替换）。
 # 使用 case 而不是 Bash 4 关联数组，以兼容 macOS 自带的 Bash 3.2。
@@ -101,10 +142,8 @@ write_one() {
   fi
 }
 
-# 解析 -i 列表
-IFS=',' read -ra LIST <<< "$IDEES"
-for raw in "${LIST[@]}"; do
-  name="$(echo "$raw" | tr 'A-Z' 'a-z' | xargs)"
+# 处理已标准化的 IDE 列表
+for name in "${LIST[@]}"; do
   if [[ "$name" == "all" ]]; then
     for k in claude trae codex cursor windsurf vscode cline continue github; do
       echo "[$k]"

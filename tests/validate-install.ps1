@@ -63,6 +63,20 @@ try {
     Assert-True (Test-Path -LiteralPath $path) "The all target did not generate: $relativePath"
   }
 
+  $userRoot = Join-Path $testRoot 'user-root'
+  & $installer -Ide codex -Scope User -Destination $userRoot -Force
+  $userCodexPath = Join-Path $userRoot '.agents/skills/interview-review/SKILL.md'
+  Assert-True (Test-Path -LiteralPath $userCodexPath) 'User scope did not generate the global Codex skill'
+  Assert-True ([IO.File]::ReadAllText($userCodexPath) -ceq $canonical) 'User-scoped Codex skill does not match canonical'
+
+  $unsupportedUserScopeFailed = $false
+  try {
+    & $installer -Ide cursor -Scope User -Destination $userRoot -Force
+  } catch {
+    $unsupportedUserScopeFailed = $true
+  }
+  Assert-True $unsupportedUserScopeFailed 'User scope should reject unsupported IDEs'
+
   $unknownFailed = $false
   try {
     & $installer -Ide 'not-an-ide' -Destination $testRoot -Force

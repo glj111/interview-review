@@ -35,7 +35,39 @@ cd interview-review
 
 安装脚本在这个 Skill 仓库中运行，`Destination` / `-d` 指向你真正要使用面试复盘功能的目标项目。省略目标目录时，默认安装到当前目录。
 
-### 2. 安装到目标项目
+### 2. Codex 跨项目安装（推荐）
+
+只需要在当前用户的所有 Codex 项目中使用时，安装为用户级全局 Skill：
+
+```powershell
+pwsh -File .\install.ps1 -Ide codex -Scope User -Force
+```
+
+Windows PowerShell 5.1：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File .\install.ps1 `
+  -Ide codex `
+  -Scope User `
+  -Force
+```
+
+macOS / Linux：
+
+```bash
+bash install.sh -i codex --scope user -f
+```
+
+默认会生成：
+
+```text
+~/.agents/skills/interview-review/SKILL.md
+```
+
+安装后，在任意项目中新开 Codex 会话，都可以使用 `$interview-review`。`User` 作用域当前只支持 Codex；其他 IDE 继续使用下面的项目级安装。
+
+### 3. 安装到指定项目
 
 例如，把 Codex、Cursor 和 GitHub Copilot 规则安装到 `D:\projects\my-interview`：
 
@@ -57,11 +89,11 @@ bash install.sh \
 
 只使用一个 IDE 时，把 `-Ide` / `-i` 后面的值改成对应名称，例如 `codex`、`trae` 或 `cline`。使用 `all` 会生成全部宿主文件。
 
-### 3. 打开目标项目
+### 4. 打开目标项目
 
 安装后应在 IDE 中打开 `Destination` 指定的目标项目，而不是只打开 Skill 仓库。已经打开目标项目时，刷新项目规则、重新加载窗口或新建聊天，让宿主重新扫描刚生成的 Skill/Rule。
 
-### 4. 发起复盘
+### 5. 发起复盘
 
 Codex 可以显式调用：
 
@@ -139,6 +171,9 @@ pwsh -File .\install.ps1 -Ide all -Force
 
 # 指定多个宿主
 pwsh -File .\install.ps1 -Ide claude,cursor,codex -Force
+
+# 把 Codex Skill 安装到当前用户，供所有项目使用
+pwsh -File .\install.ps1 -Ide codex -Scope User -Force
 ```
 
 使用 Windows PowerShell 5.1 或遇到执行策略限制时：
@@ -153,6 +188,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Ide all -Forc
 bash install.sh
 bash install.sh -i all -f
 bash install.sh -i claude,cursor,codex -f
+bash install.sh -i codex --scope user -f
 ```
 
 两个安装器都支持把内容写入其他项目：
@@ -180,6 +216,8 @@ bash install.sh -i codex,github -d /path/to/project -f
 | VSCode 通用副本 | `vscode` | `.vscode/interview-review.md` | 由具体 AI 扩展手动引用；它不是所有 VSCode AI 扩展都会自动加载的统一入口 |
 
 不同版本的 IDE 可能使用不同的刷新或手动附加入口。安装器只负责生成规则文件；如果规则没有自动加载，应先检查目标文件是否存在，再查看当前 IDE 的项目规则设置。GitHub Copilot 用户优先安装 `github`，不要把通用的 `vscode` 副本当成 Copilot 自动入口。
+
+上表路径在默认 `Project` 作用域下相对于目标项目生成。Codex 使用 `-Scope User` 时，同一路径相对于当前用户目录生成，因此成为 `~/.agents/skills/interview-review/SKILL.md`，可供该用户的所有 Codex 项目使用。
 
 ### 验证是否生效
 
@@ -246,9 +284,21 @@ git pull
 bash install.sh -i codex,cursor,github -d /path/to/my-interview -f
 ```
 
+更新用户级 Codex Skill：
+
+```powershell
+git pull
+pwsh -File .\install.ps1 -Ide codex -Scope User -Force
+```
+
+```bash
+git pull
+bash install.sh -i codex --scope user -f
+```
+
 `-Force` / `-f` 会覆盖对应的生成文件。如果你手动修改过生成副本，应先备份或把改动合并回 canonical。
 
-卸载时删除目标项目中对应的单个生成文件即可，具体路径见“不同 IDE 的安装和触发”表格。本仓库不提供自动卸载命令，避免误删用户已经定制过的项目规则。安装了 `all` 时，也应逐个确认后再删除。
+卸载项目级规则时，删除目标项目中对应的单个生成文件即可，具体路径见“不同 IDE 的安装和触发”表格。卸载用户级 Codex Skill 时，确认没有手动修改后删除 `~/.agents/skills/interview-review` 目录。本仓库不提供自动卸载命令，避免误删用户已经定制过的规则。安装了 `all` 时，也应逐个确认后再删除。
 
 ## 常见问题
 
@@ -263,6 +313,10 @@ bash install.sh -i codex,cursor,github -d /path/to/my-interview -f
 ### 安装到了错误的目录
 
 省略 `Destination` / `-d` 时会写入执行命令时的当前目录。重新指定正确的目标项目并安装；确认旧目录中的文件没有用户修改后，再手动删除旧副本。
+
+### 为什么换一个 Codex 项目后找不到 Skill
+
+默认 `Project` 作用域只对安装目标项目生效。需要跨项目使用时，运行 `-Ide codex -Scope User -Force`；安装完成后，在新项目中重新打开 Codex 会话。
 
 ### PDF 无法读取或内容为空
 
