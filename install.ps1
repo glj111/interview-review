@@ -70,7 +70,7 @@ $canonical = Get-Content -LiteralPath $Source -Raw -Encoding UTF8
 $ideMap = @{
   claude   = @{ Path = '.claude/skills/interview-review/SKILL.md';       Frontmatter = 'KEEP' }
   trae     = @{ Path = '.trae/skills/interview-review/SKILL.md';         Frontmatter = 'KEEP' }
-  cursor   = @{ Path = '.cursor/rules/interview-review.mdc';             Frontmatter = "---`ndescription: Review software-engineering interview transcripts question by question, identify concrete answer problems, and provide better answers with follow-up guidance.`nglobs: []`nalwaysApply: false`n---" }
+  cursor   = @{ Path = '.cursor/rules/interview-review.mdc';             Frontmatter = "---`ndescription: Review software-engineering interview transcripts question by question and write one complete Markdown report with better answers and follow-up guidance.`nglobs: []`nalwaysApply: false`n---" }
   windsurf = @{ Path = '.windsurf/rules/interview-review.md';            Frontmatter = 'STRIP' }
   codex    = @{ Path = '.agents/skills/interview-review/SKILL.md';        Frontmatter = 'KEEP' }
   vscode   = @{ Path = '.vscode/interview-review.md';                    Frontmatter = 'STRIP' }

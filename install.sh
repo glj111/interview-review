@@ -87,7 +87,7 @@ get_entry() {
   case "$1" in
     claude)   printf '%s' '.claude/skills/interview-review/SKILL.md|KEEP' ;;
     trae)     printf '%s' '.trae/skills/interview-review/SKILL.md|KEEP' ;;
-    cursor)   printf '%s' '.cursor/rules/interview-review.mdc|---\ndescription: Review software-engineering interview transcripts question by question, identify concrete answer problems, and provide better answers with follow-up guidance.\nglobs: []\nalwaysApply: false\n---' ;;
+    cursor)   printf '%s' '.cursor/rules/interview-review.mdc|---\ndescription: Review software-engineering interview transcripts question by question and write one complete Markdown report with better answers and follow-up guidance.\nglobs: []\nalwaysApply: false\n---' ;;
     windsurf) printf '%s' '.windsurf/rules/interview-review.md|STRIP' ;;
     codex)    printf '%s' '.agents/skills/interview-review/SKILL.md|KEEP' ;;
     vscode)   printf '%s' '.vscode/interview-review.md|STRIP' ;;
